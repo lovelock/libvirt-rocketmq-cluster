@@ -1,0 +1,18 @@
+# Large binaries / extracted distributions
+rocketmq-all-5.5.0-bin-release/
+rocketmq-all-5.5.0-bin-release.zip
+rocketmq-dashboard-2.0.0.jar
+rocketmq-dashboard-2.1.0-source-release.zip
+rocketmq-dashboard-rocketmq-dashboard-2.1.0/
+rocketmq-test/
+
+# Temporary / build
+.tmp/
+base/
+cloud-init/
+images/
+
+# IDE
+.idea/
+*.iml
+.vscode/
