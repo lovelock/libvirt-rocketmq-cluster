@@ -43,12 +43,19 @@ sudo env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy 
     --run-command "sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config" \
     --run-command "systemctl enable ssh" 2>&1
 
-echo "=== Step 5: Upload JDK, RocketMQ, Dashboard (compressed, no extract) ==="
+echo "=== Step 5: Expand root partition to fill disk ==="
+sudo env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY \
+    virt-customize -a "$OVERLAY" \
+    --run-command "growpart /dev/sda 1 || parted /dev/sda resizepart 1 100%" \
+    --run-command "resize2fs /dev/sda1" 2>&1
+
+echo "=== Step 6: Upload JDK, RocketMQ, Dashboard (compressed, no extract) ==="
 echo "Creating rocketmq tarball..."
 tar czf "$TMPD/rocketmq.tar.gz" -C "$(dirname "$RMQ_SRC")" "$(basename "$RMQ_SRC")"
 
 sudo env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY \
     virt-customize -a "$OVERLAY" \
+    --run-command "rm -f /opt/rocketmq-dashboard.jar" \
     --upload "$JDK_TAR:/opt/jdk.tar.gz" \
     --upload "$TMPD/rocketmq.tar.gz:/opt/rocketmq.tar.gz" \
     --run-command "rm -rf /var/lib/cloud /etc/netplan/*.yaml /etc/ssh/sshd_config.d/*.conf" \
