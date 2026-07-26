@@ -2,10 +2,12 @@
 set -euo pipefail
 
 POOL="$HOME/rocketmq-vms"
-BASE_IMG="$POOL/ubuntu-noble-cloud.qcow2"
+BASE_IMG="$POOL/ubuntu-cloud.qcow2"
 BASE_TEMPLATE="$POOL/rocketmq-base.qcow2"
 RMQ_SRC="/home/frost/dev/rocketmq/rocketmq-all-5.5.0-bin-release"
-UBUNTU_URL="https://cloud-images.ubuntu.com/noble/current/noble-server-cloudimg-amd64.img"
+JDK_TAR="$HOME/dev/kafka/OpenJDK21U-jdk_x64_linux_hotspot_21.0.12_8.tar.gz"
+DASH_JAR="$HOME/dev/rocketmq/rocketmq-dashboard-2.0.0.jar"
+UBUNTU_URL="https://cloud-images.ubuntu.com/releases/26.04/release/ubuntu-26.04-server-cloudimg-amd64.img"
 VM_PASS="ubuntu"
 
 mkdir -p "$POOL"
@@ -42,15 +44,20 @@ sudo env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy 
     --run-command "sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config" \
     --run-command "systemctl enable ssh" 2>&1
 
-echo "=== Step 5: Copy RocketMQ binaries into image ==="
-echo "Creating tarball..."
+echo "=== Step 5: Upload JDK, RocketMQ, Dashboard into image ==="
+echo "Creating rocketmq tarball..."
 tar czf "$TMPD/rocketmq.tar.gz" -C "$(dirname "$RMQ_SRC")" "$(basename "$RMQ_SRC")"
 
-echo "Uploading into VM image..."
 sudo env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY \
     virt-customize -a "$OVERLAY" \
-    --upload "$TMPD/rocketmq.tar.gz:/tmp/rocketmq.tar.gz" \
-    --run-command "tar xzf /tmp/rocketmq.tar.gz -C /opt/ && ln -sf /opt/rocketmq-all-5.5.0-bin-release /opt/rocketmq && chmod +x /opt/rocketmq/bin/* && rm /tmp/rocketmq.tar.gz" 2>&1
+    --upload "$JDK_TAR:/opt/jdk.tar.gz" \
+    --upload "$TMPD/rocketmq.tar.gz:/opt/rocketmq.tar.gz" \
+    --upload "$DASH_JAR:/opt/rocketmq-dashboard.jar" \
+    --run-command "tar xzf /opt/jdk.tar.gz -C /opt/ && rm /opt/jdk.tar.gz && ln -sf /opt/jdk-21.0.12+8 /opt/jdk" \
+    --run-command "tar xzf /opt/rocketmq.tar.gz -C /opt/ && rm /opt/rocketmq.tar.gz && ln -sf /opt/rocketmq-all-5.5.0-bin-release /opt/rocketmq && chmod +x /opt/rocketmq/bin/*" \
+    --run-command "mv /opt/rocketmq-dashboard.jar /opt/rocketmq/lib/rocketmq-dashboard.jar" \
+    --run-command "rm -rf /var/lib/cloud /etc/netplan/*.yaml /etc/ssh/sshd_config.d/*.conf" \
+    --run-command "truncate -s 0 /etc/machine-id" 2>&1
 
 rm -f "$TMPD/rocketmq.tar.gz"
 

@@ -51,9 +51,6 @@ for r in 0 1; do
 #cloud-config
 hostname: ${NAME}
 manage_etc_hosts: true
-package_update: true
-packages:
-  - openjdk-17-jre-headless
 write_files:
   - path: /opt/rocketmq/conf/broker.properties
     content: |
@@ -117,7 +114,7 @@ EOF
         --vcpus 2 \
         --disk path="$DISK",format=qcow2,bus=virtio \
         --disk path="$POOL/${NAME}-seed.iso",device=cdrom \
-        --os-variant ubuntu24.04 \
+        --os-variant ubuntu26.04 \
         --network network=default,model=virtio \
         --import \
         --graphics none \

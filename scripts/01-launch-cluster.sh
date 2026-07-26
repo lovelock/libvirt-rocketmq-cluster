@@ -44,7 +44,7 @@ launch_vm() {
         --vcpus "$VCPUS" \
         --disk path="$DISK",format=qcow2,bus=virtio \
         --disk path="$SEED_ISO",device=cdrom \
-        --os-variant ubuntu24.04 \
+        --os-variant ubuntu26.04 \
         --network network=default,model=virtio \
         --import \
         --graphics none \
@@ -88,9 +88,6 @@ for i in 0 1 2; do
 #cloud-config
 hostname: ${NAME}
 manage_etc_hosts: true
-package_update: true
-packages:
-  - openjdk-17-jre-headless
 write_files:
   - path: /opt/rocketmq/conf/namesrv.conf
     content: |
@@ -152,9 +149,6 @@ for g in 0 1; do
 #cloud-config
 hostname: ${NAME}
 manage_etc_hosts: true
-package_update: true
-packages:
-  - openjdk-17-jre-headless
 write_files:
   - path: /opt/rocketmq/conf/broker.properties
     content: |
@@ -220,9 +214,6 @@ cat > "$TMPD/proxy-user-data" << EOF
 #cloud-config
 hostname: rmq-proxy1
 manage_etc_hosts: true
-package_update: true
-packages:
-  - openjdk-17-jre-headless
 write_files:
   - path: /opt/rocketmq/conf/rmq-proxy.json
     content: |
@@ -270,9 +261,6 @@ cat > "$TMPD/dash-user-data" << EOF
 #cloud-config
 hostname: rmq-dash
 manage_etc_hosts: true
-package_update: true
-packages:
-  - openjdk-17-jre-headless
 write_files:
   - path: /opt/rocketmq/conf/application.yml
     content: |
@@ -299,7 +287,6 @@ $(for addr in $(echo "$NAMESRV_ADDRS" | tr ';' ' '); do echo "            - $add
       [Install]
       WantedBy=multi-user.target
 runcmd:
-  - curl -sL "https://repo1.maven.org/maven2/org/apache/rocketmq/rocketmq-dashboard/2.0.0/rocketmq-dashboard-2.0.0.jar" -o /opt/rocketmq/lib/rocketmq-dashboard.jar
   - systemctl daemon-reload
   - systemctl enable --now rocketmq-dashboard
 EOF
