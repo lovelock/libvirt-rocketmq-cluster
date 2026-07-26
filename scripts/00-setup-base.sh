@@ -34,7 +34,6 @@ OVERLAY="$POOL/base-build.qcow2"
 qemu-img create -f qcow2 -F qcow2 -b "$BASE_IMG" "$OVERLAY" 30G
 
 echo "=== Step 4: Customize image (user, password, SSH key) ==="
-# Unset proxy to avoid DNS issues inside supermin appliance
 sudo env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY \
     virt-customize -a "$OVERLAY" \
     --run-command "useradd -m -s /bin/bash ubuntu && echo 'ubuntu:${VM_PASS}' | chpasswd && echo 'ubuntu ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/ubuntu" \
@@ -44,7 +43,7 @@ sudo env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy 
     --run-command "sed -i 's/^#\?PasswordAuthentication.*/PasswordAuthentication yes/' /etc/ssh/sshd_config" \
     --run-command "systemctl enable ssh" 2>&1
 
-echo "=== Step 5: Upload JDK, RocketMQ, Dashboard into image ==="
+echo "=== Step 5: Upload JDK, RocketMQ, Dashboard (compressed, no extract) ==="
 echo "Creating rocketmq tarball..."
 tar czf "$TMPD/rocketmq.tar.gz" -C "$(dirname "$RMQ_SRC")" "$(basename "$RMQ_SRC")"
 
@@ -52,15 +51,9 @@ sudo env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy 
     virt-customize -a "$OVERLAY" \
     --upload "$JDK_TAR:/opt/jdk.tar.gz" \
     --upload "$TMPD/rocketmq.tar.gz:/opt/rocketmq.tar.gz" \
-    --run-command "tar xzf /opt/jdk.tar.gz -C /opt/ && rm /opt/jdk.tar.gz && ln -sf /opt/jdk-21.0.12+8 /opt/jdk" \
-    --run-command "tar xzf /opt/rocketmq.tar.gz -C /opt/ && rm /opt/rocketmq.tar.gz && ln -sf /opt/rocketmq-all-5.5.0-bin-release /opt/rocketmq && chmod +x /opt/rocketmq/bin/*" \
+    --upload "$DASH_JAR:/opt/rocketmq-dashboard.jar" \
     --run-command "rm -rf /var/lib/cloud /etc/netplan/*.yaml /etc/ssh/sshd_config.d/*.conf" \
     --run-command "truncate -s 0 /etc/machine-id" 2>&1
-
-echo "Uploading dashboard jar..."
-sudo env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY \
-    virt-customize -a "$OVERLAY" \
-    --upload "$DASH_JAR:/opt/rocketmq/lib/rocketmq-dashboard.jar" 2>&1
 
 rm -f "$TMPD/rocketmq.tar.gz"
 
@@ -71,7 +64,6 @@ echo ""
 echo "=== Base image created successfully ==="
 echo "Location: $BASE_TEMPLATE"
 echo "VM user: ubuntu / password: $VM_PASS"
-echo "SSH: use your host key (injected via virt-customize)"
 ls -lh "$BASE_TEMPLATE"
 echo ""
 echo "Next step: bash scripts/01-launch-cluster.sh"

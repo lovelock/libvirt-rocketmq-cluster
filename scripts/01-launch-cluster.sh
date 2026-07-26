@@ -111,6 +111,13 @@ write_files:
       [Install]
       WantedBy=multi-user.target
 runcmd:
+  - mkdir -p /opt/jdk && tar xzf /opt/jdk.tar.gz -C /opt/jdk --strip-components=1 && rm /opt/jdk.tar.gz
+  - update-alternatives --install /usr/bin/java java /opt/jdk/bin/java 1
+  - update-alternatives --install /usr/bin/javac javac /opt/jdk/bin/javac 1
+  - echo 'export JAVA_HOME=/opt/jdk' > /etc/profile.d/java.sh
+  - tar xzf /opt/rocketmq.tar.gz -C /opt/ && rm /opt/rocketmq.tar.gz
+  - ln -sf /opt/rocketmq-all-5.5.0-bin-release /opt/rocketmq
+  - chmod +x /opt/rocketmq/bin/*
   - systemctl daemon-reload
   - systemctl enable --now rocketmq-namesrv
 EOF
@@ -183,6 +190,13 @@ write_files:
       [Install]
       WantedBy=multi-user.target
 runcmd:
+  - mkdir -p /opt/jdk && tar xzf /opt/jdk.tar.gz -C /opt/jdk --strip-components=1 && rm /opt/jdk.tar.gz
+  - update-alternatives --install /usr/bin/java java /opt/jdk/bin/java 1
+  - update-alternatives --install /usr/bin/javac javac /opt/jdk/bin/javac 1
+  - echo 'export JAVA_HOME=/opt/jdk' > /etc/profile.d/java.sh
+  - tar xzf /opt/rocketmq.tar.gz -C /opt/ && rm /opt/rocketmq.tar.gz
+  - ln -sf /opt/rocketmq-all-5.5.0-bin-release /opt/rocketmq
+  - chmod +x /opt/rocketmq/bin/*
   - systemctl daemon-reload
   - systemctl enable --now rocketmq-broker
 EOF
@@ -236,6 +250,13 @@ write_files:
       [Install]
       WantedBy=multi-user.target
 runcmd:
+  - mkdir -p /opt/jdk && tar xzf /opt/jdk.tar.gz -C /opt/jdk --strip-components=1 && rm /opt/jdk.tar.gz
+  - update-alternatives --install /usr/bin/java java /opt/jdk/bin/java 1
+  - update-alternatives --install /usr/bin/javac javac /opt/jdk/bin/javac 1
+  - echo 'export JAVA_HOME=/opt/jdk' > /etc/profile.d/java.sh
+  - tar xzf /opt/rocketmq.tar.gz -C /opt/ && rm /opt/rocketmq.tar.gz
+  - ln -sf /opt/rocketmq-all-5.5.0-bin-release /opt/rocketmq
+  - chmod +x /opt/rocketmq/bin/*
   - systemctl daemon-reload
   - systemctl enable --now rocketmq-proxy
 EOF
@@ -287,6 +308,14 @@ $(for addr in $(echo "$NAMESRV_ADDRS" | tr ';' ' '); do echo "            - $add
       [Install]
       WantedBy=multi-user.target
 runcmd:
+  - mkdir -p /opt/jdk && tar xzf /opt/jdk.tar.gz -C /opt/jdk --strip-components=1 && rm /opt/jdk.tar.gz
+  - update-alternatives --install /usr/bin/java java /opt/jdk/bin/java 1
+  - update-alternatives --install /usr/bin/javac javac /opt/jdk/bin/javac 1
+  - echo 'export JAVA_HOME=/opt/jdk' > /etc/profile.d/java.sh
+  - tar xzf /opt/rocketmq.tar.gz -C /opt/ && rm /opt/rocketmq.tar.gz
+  - ln -sf /opt/rocketmq-all-5.5.0-bin-release /opt/rocketmq
+  - chmod +x /opt/rocketmq/bin/*
+  - mv /opt/rocketmq-dashboard.jar /opt/rocketmq/lib/rocketmq-dashboard.jar
   - systemctl daemon-reload
   - systemctl enable --now rocketmq-dashboard
 EOF
