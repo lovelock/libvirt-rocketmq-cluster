@@ -51,9 +51,13 @@ sudo env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy 
     virt-customize -a "$OVERLAY" \
     --upload "$JDK_TAR:/opt/jdk.tar.gz" \
     --upload "$TMPD/rocketmq.tar.gz:/opt/rocketmq.tar.gz" \
-    --upload "$DASH_JAR:/opt/rocketmq-dashboard.jar" \
     --run-command "rm -rf /var/lib/cloud /etc/netplan/*.yaml /etc/ssh/sshd_config.d/*.conf" \
     --run-command "truncate -s 0 /etc/machine-id" 2>&1
+
+echo "Uploading dashboard jar..."
+sudo env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY \
+    virt-customize -a "$OVERLAY" \
+    --upload "$DASH_JAR:/opt/rocketmq-dashboard.jar" 2>&1
 
 rm -f "$TMPD/rocketmq.tar.gz"
 
