@@ -265,7 +265,7 @@ rocketmq:
 - 正确：`-J -r`（Joliet + Rock Ridge）
 - 错误：`-joliet-rock`（会报错）
 
-#### 7.8 Ubuntu Noble cloud image
+#### 7.8 Ubuntu 26.04 cloud image
 - 默认没有 ubuntu 用户，需要 virt-customize 创建
 - SSH key 注入：`--ssh-inject root:file:~/.ssh/id_ed25519.pub`
 - 密码设置：`--root-password password:root`

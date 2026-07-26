@@ -1,6 +1,6 @@
 # RocketMQ 5.x KRaft Cluster on Libvirt
 
-使用 libvirt/KVM + Ubuntu 24.04 cloud images + cloud-init 部署 RocketMQ 5.5.0 Controller 模式集群。
+使用 libvirt/KVM + Ubuntu 26.04 cloud images + cloud-init 部署 RocketMQ 5.5.0 Controller 模式集群。
 
 ## 架构
 
@@ -21,7 +21,7 @@ Host (192.168.122.1)
 - 3 NameServer + Controller（DLedger/Raft 自动主从切换）
 - 2 Broker Groups（每组 master+slave，角色由 Controller 自动分配）
 - 1 Proxy + 1 Dashboard
-- RocketMQ 5.5.0, OpenJDK 17, Ubuntu 24.04 LTS
+- RocketMQ 5.5.0, OpenJDK 21, Ubuntu 26.04 LTS
 
 ## 快速开始
 

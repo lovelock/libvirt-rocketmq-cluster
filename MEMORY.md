@@ -4,7 +4,7 @@
 - 3 NameServer（内嵌 Controller + DLedger Raft）
 - 2 Broker Group（每组 master+slave，Controller 自动分配 brokerId）
 - 1 Proxy + 1 Dashboard
-- 基于 libvirt/KVM + Ubuntu 24.04 cloud image + cloud-init
+- 基于 libvirt/KVM + Ubuntu 26.04 cloud image + cloud-init
 
 ## 网络
 - libvirt default NAT: 192.168.122.0/24
@@ -48,7 +48,7 @@
 - 错误: `-joliet-rock`（会报错）
 - USTC 镜像 403，wget 被拦截，回退到官方 cloud-images.ubuntu.com
 
-### 8. Ubuntu Noble cloud image
+### 8. Ubuntu 26.04 cloud image
 - 默认没有 ubuntu 用户，需要 virt-customize 创建
 - SSH key 注入: `--ssh-inject root:file:~/.ssh/id_ed25519.pub`
 - 密码设置: `--root-password password:root`
