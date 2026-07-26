@@ -52,12 +52,15 @@ sudo env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy 
     virt-customize -a "$OVERLAY" \
     --upload "$JDK_TAR:/opt/jdk.tar.gz" \
     --upload "$TMPD/rocketmq.tar.gz:/opt/rocketmq.tar.gz" \
-    --upload "$DASH_JAR:/opt/rocketmq-dashboard.jar" \
     --run-command "tar xzf /opt/jdk.tar.gz -C /opt/ && rm /opt/jdk.tar.gz && ln -sf /opt/jdk-21.0.12+8 /opt/jdk" \
     --run-command "tar xzf /opt/rocketmq.tar.gz -C /opt/ && rm /opt/rocketmq.tar.gz && ln -sf /opt/rocketmq-all-5.5.0-bin-release /opt/rocketmq && chmod +x /opt/rocketmq/bin/*" \
-    --run-command "mv /opt/rocketmq-dashboard.jar /opt/rocketmq/lib/rocketmq-dashboard.jar" \
     --run-command "rm -rf /var/lib/cloud /etc/netplan/*.yaml /etc/ssh/sshd_config.d/*.conf" \
     --run-command "truncate -s 0 /etc/machine-id" 2>&1
+
+echo "Uploading dashboard jar..."
+sudo env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY -u all_proxy -u ALL_PROXY \
+    virt-customize -a "$OVERLAY" \
+    --upload "$DASH_JAR:/opt/rocketmq/lib/rocketmq-dashboard.jar" 2>&1
 
 rm -f "$TMPD/rocketmq.tar.gz"
 
